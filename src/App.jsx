@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, Outlet, useLocation } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Menu01Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { Menu01Icon, UserIcon, EyeIcon } from '@hugeicons/core-free-icons';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { apiFetch } from './services/helpers';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -11,11 +11,13 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import UserProfile from './pages/UserProfile';
 import CurrencyRates from './pages/CurrencyRates';
+import InsightsModal from './components/InsightsModal';
 import './App.css';
 
 function Layout(){
   const { session } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
+  const [showInsightsModal, setShowInsightsModal] = useState(false);
 
   const location = useLocation();
   const isDashboard = location.pathname === '/';
@@ -25,6 +27,10 @@ function Layout(){
     apiFetch('/exchange-rates', { token: session.access_token })
       .catch((err) => console.error(err));
   }, []);
+
+  function openInsightsModal(){
+    setShowInsightsModal(true);
+  }
 
   return(
     <div data-bs-theme="dark" className="app-layout">
@@ -40,6 +46,15 @@ function Layout(){
         <Link to="/" className="app-logo">AURON</Link>
 
         <div className="app-header-right">
+          <button type="button" className="app-avatar" onClick={openInsightsModal} aria-label="Insights">
+            <HugeiconsIcon icon={EyeIcon} size={20}/>
+          </button>
+          {showInsightsModal && (
+            <InsightsModal 
+              onClose={() => setShowInsightsModal(false)}
+              show={showInsightsModal}
+            />
+          )}
           <Link to="/profile" className="app-avatar" aria-label="Profile">
             <HugeiconsIcon icon={UserIcon} size={20} />
           </Link>
