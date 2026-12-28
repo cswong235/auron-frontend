@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, MoneyReceiveSquareIcon, MoneySendSquareIcon } from '@hugeicons/core-free-icons';
 import { apiFetch, todayString } from '../services/helpers';
 import { currencySymbol, formatMoney } from '../services/currencies';
-import { budgetLevel, percentUsed } from '../services/budget';
+import { budgetLevel, percentUsed, forecast } from '../services/budget';
 import ExpenseFormModal from './ExpenseFormModal';
 import ExpenseListModal from './ExpenseListModal';
 import IncomeFormModal from './IncomeFormModal';
@@ -25,6 +25,40 @@ function BigRemaining({ day, symbol }) {
       <span className="big-remaining-cents">.{cents}</span>
       <span className="big-remaining-label">remaining</span>
       {percent !== null && <span className="big-remaining-used">{percent}% used</span>}
+    </div>
+  );
+}
+
+// The spending forecast
+function ForecastBox({ days, today, symbol }) {
+  const result = forecast(days, today);
+  // Nothing to show if this month has no days
+  if (!result) {
+    return null;
+  }
+
+  // e.g. 18.2 becomes "RM18.20"
+  const pace = formatMoney(result.pace, symbol);
+
+  let text;
+  if (result.moneyLeft <= 0) {
+    // Today and the rest of the month have nothing left
+    text = "You've used up this month's budget.";
+  } else if (result.runOutDate) {
+    // Turn "2026-12-28" into "28 December"
+    // Displays how much money is left to spend for the month if the pace keeps up
+    const [year, month, date] = result.runOutDate.split('-').map(Number);
+    const runOutLabel = new Date(year, month - 1, date).toLocaleDateString('en-MY', { day: 'numeric', month: 'long' });
+    text = `At ${pace} a day, you'll run out on ${runOutLabel}.`;
+  } else {
+    // The remaining money still lasts for the whole month
+    text = `At ${pace} a day, you'll have ${formatMoney(result.leftover, symbol)} left at the end of the month.`;
+  }
+
+  return (
+    <div className="day-forecast">
+      <span className="day-forecast-title">Forecast</span>
+      <p className="day-forecast-text">{text}</p>
     </div>
   );
 }
@@ -302,6 +336,8 @@ export default function DayScroller({ token, currency }) {
           {selectedExpenses}
         </div>
       )}
+
+      <ForecastBox days={days} today={today} symbol={symbol} />
 
       {showForm && (
         <ExpenseFormModal

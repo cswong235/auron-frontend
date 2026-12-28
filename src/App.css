@@ -126,6 +126,7 @@
 
 @media (min-width: 768px) {
   .app-main.full-height {
+    position: relative;
     padding-top: 0;
   }
 

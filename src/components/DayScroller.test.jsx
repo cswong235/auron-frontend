@@ -66,6 +66,13 @@ test("shows how much of today's budget is used", async () => {
   expect(await screen.findAllByText('40% used')).toHaveLength(2)
 })
 
+test('shows the forecast for the rest of the month', async () => {
+  render(<DayScroller token="fake-token" currency="MYR" />)
+
+  // RM121 spent over the first 3 days, and RM120 left for today and the 2 days after
+  expect(await screen.findByText("At RM40.33 a day, you'll have RM39.33 left at the end of the month.")).toBeTruthy()
+})
+
 test("shows only today's 3 newest expenses", async () => {
   render(<DayScroller token="fake-token" currency="MYR" />)
 
