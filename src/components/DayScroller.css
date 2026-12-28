@@ -44,8 +44,18 @@
 }
 
 .day-amount.negative,
-.big-remaining.negative {
+.big-remaining.negative .big-remaining-used {
   color: #ff8a80;
+}
+
+.day-amount.warn-75,
+.big-remaining.warn-75 .big-remaining-used {
+  color: #ffd54f;
+}
+
+.day-amount.warn-90,
+.big-remaining.warn-90 .big-remaining-used {
+  color: #ffab40;
 }
 
 .day-box {
@@ -97,7 +107,8 @@
   grid-template-areas:
     "currency currency"
     "whole cents"
-    "label label";
+    "label label"
+    "used used";
   align-items: end;
   line-height: 1;
 }
@@ -144,6 +155,30 @@
   justify-self: end;
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
+}
+
+.big-remaining-used {
+  grid-area: used;
+  justify-self: end;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.big-remaining.warn-75 .big-remaining-whole,
+.big-remaining.warn-75 .big-remaining-cents {
+  background: linear-gradient(180deg, #ffffff 10%, #ffd54f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 24px rgba(255, 213, 79, 0.45));
+}
+
+.big-remaining.warn-90 .big-remaining-whole,
+.big-remaining.warn-90 .big-remaining-cents {
+  background: linear-gradient(180deg, #ffffff 10%, #ffab40 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 24px rgba(255, 171, 64, 0.45));
 }
 
 .day-muted {

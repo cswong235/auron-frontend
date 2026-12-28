@@ -11,10 +11,11 @@ Element.prototype.scrollIntoView = vi.fn()
 
 // Newest first, the same way the backend sends them
 const days = [
-  { id: 5, date: '2026-11-05', remaining: '50.00' },
-  { id: 4, date: '2026-11-04', remaining: '40.00' },
-  { id: 3, date: '2026-11-03', remaining: '30.00' },
-  { id: 2, date: '2026-11-02', remaining: '-5.00' },
+  { id: 5, date: '2026-11-05', daily_amount: '50.00', adjustment_total: '0.00', spent_total: '0.00', remaining: '50.00' },
+  { id: 4, date: '2026-11-04', daily_amount: '50.00', adjustment_total: '0.00', spent_total: '10.00', remaining: '40.00' },
+  { id: 3, date: '2026-11-03', daily_amount: '50.00', adjustment_total: '0.00', spent_total: '20.00', remaining: '30.00' },
+  { id: 2, date: '2026-11-02', daily_amount: '50.00', adjustment_total: '0.00', spent_total: '55.00', remaining: '-5.00' },
+  { id: 1, date: '2026-11-01', daily_amount: '50.00', adjustment_total: '0.00', spent_total: '46.00', remaining: '4.00' },
 ]
 const todaysExpenses = [
   { id: 14, name: 'Noodles', category_name: 'Food', amount_myr: '4.00' },
@@ -51,6 +52,18 @@ test('shows a day that went over budget in red', async () => {
   render(<DayScroller token="fake-token" currency="MYR" />)
   const overspent = await screen.findByText('-RM5.00')
   expect(overspent.className).toContain('negative')
+})
+
+test('shows a day that used 90% of its budget in orange', async () => {
+  render(<DayScroller token="fake-token" currency="MYR" />)
+  const almostGone = await screen.findByText('RM4.00')
+  expect(almostGone.className).toContain('warn-90')
+})
+
+test("shows how much of today's budget is used", async () => {
+  render(<DayScroller token="fake-token" currency="MYR" />)
+  // Shown twice: in the selected column for desktop, and under the strip for mobile
+  expect(await screen.findAllByText('40% used')).toHaveLength(2)
 })
 
 test("shows only today's 3 newest expenses", async () => {

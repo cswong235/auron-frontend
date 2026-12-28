@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, MoneyReceiveSquareIcon, MoneySendSquareIcon } from '@hugeicons/core-free-icons';
 import { apiFetch, todayString } from '../services/helpers';
 import { currencySymbol, formatMoney } from '../services/currencies';
+import { budgetLevel, percentUsed } from '../services/budget';
 import ExpenseFormModal from './ExpenseFormModal';
 import ExpenseListModal from './ExpenseListModal';
 import IncomeFormModal from './IncomeFormModal';
@@ -14,13 +15,16 @@ function BigRemaining({ day, symbol }) {
   const amount = Number(day.remaining);
   // e.g. 30.5 becomes "30" and "50"
   const [whole, cents] = Math.abs(amount).toFixed(2).split('.');
+  const level = budgetLevel(day);
+  const percent = percentUsed(day);
 
   return (
-    <div className={amount < 0 ? 'big-remaining negative' : 'big-remaining'}>
+    <div className={'big-remaining ' + level}>
       <span className="big-remaining-currency">{symbol}</span>
       <span className="big-remaining-whole">{amount < 0 ? '-' : ''}{whole}</span>
       <span className="big-remaining-cents">.{cents}</span>
       <span className="big-remaining-label">remaining</span>
+      {percent !== null && <span className="big-remaining-used">{percent}% used</span>}
     </div>
   );
 }
@@ -264,7 +268,7 @@ export default function DayScroller({ token, currency }) {
                 {isSelected && <BigRemaining day={day} symbol={symbol} />}
               </div>
               {/* Colour code the remaining amount, red for negative */}
-              <div className={Number(day.remaining) < 0 ? 'day-amount negative' : 'day-amount'}>
+              <div className={'day-amount ' + budgetLevel(day)}>
                 {formatMoney(day.remaining, symbol)}
               </div>
 
