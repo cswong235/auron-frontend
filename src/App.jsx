@@ -11,6 +11,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import UserProfile from './pages/UserProfile';
 import CurrencyRates from './pages/CurrencyRates';
+import Settings from './pages/Settings';
 import InsightsModal from './components/InsightsModal';
 import './App.css';
 
@@ -89,6 +90,7 @@ export default function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/currency-rates" element={<CurrencyRates />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
           </Route>
 

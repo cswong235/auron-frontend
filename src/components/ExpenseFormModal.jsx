@@ -3,12 +3,13 @@ import { Alert, Button, Col, Form, InputGroup, Modal, Row } from 'react-bootstra
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CalendarCheckIn01Icon, DistributeHorizontalCenterIcon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { apiFetch } from '../services/helpers';
-import { CURRENCIES, formatMoney } from '../services/currencies';
+import { CURRENCIES, formatMoney, fromMyr } from '../services/currencies';
 import './Expenses.css';
 
 // Adds a new expense, or edits one if an expense is passed in
 // day is today's row, since expenses can only be added or changed on today
-export default function ExpenseFormModal({ token, day, expense, displayCurrency, symbol, onClose, onSaved }) {
+// rate is how much of the user's currency (displayCurrency) 1 MYR buys
+export default function ExpenseFormModal({ token, day, expense, displayCurrency, rate, symbol, onClose, onSaved }) {
   // New expense means that there's no expense passed through, which = true
   // If there's an expense, it's false, and other fields that detect isNew will be in edit mode
   const isNew = !expense;
@@ -40,6 +41,8 @@ export default function ExpenseFormModal({ token, day, expense, displayCurrency,
   if (!isNew && expense.deduction_option === 'spread') {
     remainingBefore += Math.ceil(Math.round(Number(expense.amount_myr) * 100) / daysLeft) / 100;
   }
+  // remainingBefore is in MYR, so convert it to the user's currency to compare with the typed amount
+  const remainingBeforeShown = fromMyr(remainingBefore, rate);
 
   // The live figures only work when the amount is in the same currency as the day's budget
   const canPreview = currency === displayCurrency;
@@ -177,7 +180,7 @@ export default function ExpenseFormModal({ token, day, expense, displayCurrency,
                 <strong>Deduct from today</strong>
                 <span>
                   {canPreview
-                    ? `You'll have ${formatMoney(remainingBefore - Number(amount), symbol)} left`
+                    ? `You'll have ${formatMoney(remainingBeforeShown - Number(amount), symbol)} left`
                     : "Taken from today's budget"}
                 </span>
               </button>

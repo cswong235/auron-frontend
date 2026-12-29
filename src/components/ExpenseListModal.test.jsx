@@ -27,7 +27,7 @@ beforeEach(() => {
 
 function renderList(day, isToday, onEdit, onChanged) {
   render(
-    <ExpenseListModal token="fake-token" day={day} isToday={isToday} symbol="RM" onClose={vi.fn()} onEdit={onEdit} onChanged={onChanged} />
+    <ExpenseListModal token="fake-token" day={day} isToday={isToday} currency="MYR" rate={1} symbol="RM" onClose={vi.fn()} onEdit={onEdit} onChanged={onChanged} />
   )
 }
 

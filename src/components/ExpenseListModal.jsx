@@ -3,10 +3,11 @@ import { Alert, Button, Modal } from 'react-bootstrap';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Delete02Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
 import { apiFetch } from '../services/helpers';
-import { formatMoney } from '../services/currencies';
+import { formatMoney, fromMyr, expenseAmount } from '../services/currencies';
 import './Expenses.css';
 
-export default function ExpenseListModal({ token, day, isToday, symbol, onClose, onEdit, onChanged }) {
+// currency is the user's currency, and rate is how much of it 1 MYR buys
+export default function ExpenseListModal({ token, day, isToday, currency, rate, symbol, onClose, onEdit, onChanged }) {
   const [expenses, setExpenses] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -91,7 +92,7 @@ export default function ExpenseListModal({ token, day, isToday, symbol, onClose,
               <span className="expense-time">
                 {new Date(expense.created_at).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' })}
               </span>
-              <span className="expense-amount">{formatMoney(-Number(expense.amount_myr), symbol)}</span>
+              <span className="expense-amount">{formatMoney(-expenseAmount(expense, currency, rate), symbol)}</span>
             </div>
           </div>
         ))}
@@ -100,7 +101,7 @@ export default function ExpenseListModal({ token, day, isToday, symbol, onClose,
       <Modal.Footer className="flex-column align-items-stretch">
         <div className="expense-card-row">
           <span className="expense-label mb-0">Remaining amount</span>
-          <span className="expense-amount">{formatMoney(day.remaining, symbol)}</span>
+          <span className="expense-amount">{formatMoney(fromMyr(day.remaining, rate), symbol)}</span>
         </div>
         <Button variant="outline-secondary" className="align-self-end" onClick={onClose}>Close</Button>
       </Modal.Footer>

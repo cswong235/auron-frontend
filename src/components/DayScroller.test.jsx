@@ -39,7 +39,7 @@ function columnOf(dayNumber) {
 }
 
 test('shows each day, with today selected', async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
   await screen.findByText('Today')
 
   expect(columnOf('3').className).toContain('selected')
@@ -49,32 +49,54 @@ test('shows each day, with today selected', async () => {
 })
 
 test('shows a day that went over budget in red', async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
   const overspent = await screen.findByText('-RM5.00')
   expect(overspent.className).toContain('negative')
 })
 
 test('shows a day that used 90% of its budget in orange', async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
   const almostGone = await screen.findByText('RM4.00')
   expect(almostGone.className).toContain('warn-90')
 })
 
+test("shows every amount in the user's currency", async () => {
+  apiFetch.mockImplementation(async (path) => {
+    if (path === '/daily-budgets?month=2026-11-01') return days
+    if (path === '/expenses?day_id=3') {
+      return [
+        // Typed in USD, so it shows exactly what was typed
+        { id: 14, name: 'Noodles', category_name: 'Food', input_amount: '1.10', input_currency: 'USD', amount_myr: '4.47' },
+        // Typed in MYR, so RM3.00 is converted at 1 MYR = $0.25
+        { id: 13, name: 'Bus fare', category_name: 'Transportation', input_amount: '3.00', input_currency: 'MYR', amount_myr: '3.00' },
+      ]
+    }
+    return []
+  })
+  render(<DayScroller token="fake-token" currency="USD" rate={0.25} />)
+
+  // -RM5.00 becomes -$1.25
+  expect(await screen.findByText('-$1.25')).toBeTruthy()
+  // Shown twice: in the selected column for desktop, and under the strip for mobile
+  expect(await screen.findAllByText('-$1.10')).toHaveLength(2)
+  expect(screen.getAllByText('-$0.75')).toHaveLength(2)
+})
+
 test("shows how much of today's budget is used", async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
   // Shown twice: in the selected column for desktop, and under the strip for mobile
   expect(await screen.findAllByText('40% used')).toHaveLength(2)
 })
 
 test('shows the forecast for the rest of the month', async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
 
   // RM121 spent over the first 3 days, and RM120 left for today and the 2 days after
   expect(await screen.findByText("At RM40.33 a day, you'll have RM39.33 left at the end of the month.")).toBeTruthy()
 })
 
 test("shows only today's 3 newest expenses", async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
 
   // Each one shows up twice: in the selected column for desktop, and under the strip for mobile
   expect(await screen.findAllByText('Food')).toHaveLength(2)
@@ -91,14 +113,14 @@ test('cuts long expense names off after 50 characters', async () => {
     if (path === '/expenses?day_id=3') return [{ id: 1, name: longName, category_name: 'Food', amount_myr: '40.00' }]
     return []
   })
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
 
   expect(await screen.findAllByText(longName.slice(0, 50) + '...')).toHaveLength(2)
   expect(screen.queryByText(longName)).toBeNull()
 })
 
 test('picking another day selects it and loads its expenses', async () => {
-  render(<DayScroller token="fake-token" currency="MYR" />)
+  render(<DayScroller token="fake-token" currency="MYR" rate={1} />)
   await screen.findByText('Today')
   fireEvent.click(screen.getByRole('button', { name: '2' }))
 

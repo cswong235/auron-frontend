@@ -11,6 +11,8 @@ export default function Dashboard() {
   const token = session.access_token;
 
   const [plan, setPlan] = useState(null);
+  // The user's currency and its rate, e.g. { default_currency: 'USD', rate: '0.24606', ... }
+  const [settings, setSettings] = useState(null);
   // The allowance from the user's last plan, or null for brand new users
   const [previous, setPrevious] = useState(null);
   const [error, setError] = useState('');
@@ -30,8 +32,20 @@ export default function Dashboard() {
       .catch((err) => setError(err.message));
   }
 
+  // Get the user's currency and how much of it 1 MYR buys
+  function fetchSettings() {
+    return apiFetch('/settings', { token })
+      .then(setSettings)
+      .catch((err) => setError(err.message));
+  }
+
+  // Load the plan and the settings together, and stop loading once both are back
+  function loadDashboard() {
+    return Promise.all([fetchPlan(), fetchSettings()]);
+  }
+
   useEffect(() => {
-    fetchPlan().finally(() => setLoading(false));
+    loadDashboard().finally(() => setLoading(false));
   }, []);
 
   return (
@@ -42,12 +56,15 @@ export default function Dashboard() {
         </div>
       )}
       {error && <Alert variant="danger" className="dashboard-message">{error}</Alert>}
-      {plan && <DayScroller token={token} currency="MYR" />}
+      {plan && settings && (
+        <DayScroller token={token} currency={settings.default_currency} rate={Number(settings.rate)} />
+      )}
 
       {/* If there's no plan for the month yet, show the setup.
-          It's only added once loading is done, so it can start with the last allowance filled in */}
+          It's only added once loading is done, so it can start with the last allowance filled in.
+          When it's done, reload the settings too, since a new user picks their currency during the setup */}
       {!loading && !error && !plan && (
-        <SetupModal token={token} previous={previous} onDone={fetchPlan} />
+        <SetupModal token={token} previous={previous} onDone={loadDashboard} />
       )}
     </>
   );

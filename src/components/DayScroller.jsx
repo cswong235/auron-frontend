@@ -4,15 +4,16 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, MoneyReceiveSquareIcon, MoneySendSquareIcon } from '@hugeicons/core-free-icons';
 import { apiFetch, todayString } from '../services/helpers';
-import { currencySymbol, formatMoney } from '../services/currencies';
+import { currencySymbol, formatMoney, fromMyr, expenseAmount } from '../services/currencies';
 import { budgetLevel, percentUsed, forecast } from '../services/budget';
 import ExpenseFormModal from './ExpenseFormModal';
 import ExpenseListModal from './ExpenseListModal';
 import IncomeFormModal from './IncomeFormModal';
 import LoadingCard from './LoadingCard';
 import './DayScroller.css';
-function BigRemaining({ day, symbol }) {
-  const amount = Number(day.remaining);
+function BigRemaining({ day, symbol, rate }) {
+  // The day's remaining is stored in MYR, so convert it to the user's currency
+  const amount = fromMyr(day.remaining, rate);
   // e.g. 30.5 becomes "30" and "50"
   const [whole, cents] = Math.abs(amount).toFixed(2).split('.');
   const level = budgetLevel(day);
@@ -30,15 +31,15 @@ function BigRemaining({ day, symbol }) {
 }
 
 // The spending forecast
-function ForecastBox({ days, today, symbol }) {
+function ForecastBox({ days, today, symbol, rate }) {
   const result = forecast(days, today);
   // Nothing to show if this month has no days
   if (!result) {
     return null;
   }
 
-  // e.g. 18.2 becomes "RM18.20"
-  const pace = formatMoney(result.pace, symbol);
+  // The forecast is worked out in MYR, so convert the pace to the user's currency, e.g. 18.2 becomes "RM18.20"
+  const pace = formatMoney(fromMyr(result.pace, rate), symbol);
 
   let text;
   if (result.moneyLeft <= 0) {
@@ -52,7 +53,7 @@ function ForecastBox({ days, today, symbol }) {
     text = `At ${pace} a day, you'll run out on ${runOutLabel}.`;
   } else {
     // The remaining money still lasts for the whole month
-    text = `At ${pace} a day, you'll have ${formatMoney(result.leftover, symbol)} left at the end of the month.`;
+    text = `At ${pace} a day, you'll have ${formatMoney(fromMyr(result.leftover, rate), symbol)} left at the end of the month.`;
   }
 
   return (
@@ -65,7 +66,7 @@ function ForecastBox({ days, today, symbol }) {
 
 // The selected day's latest 3 expenses, with a button to open all of them
 // expenses is undefined until they've loaded
-function DayExpenses({ expenses, symbol, isToday, onAddExpense, onAddIncome, onOpenList }) {
+function DayExpenses({ expenses, symbol, currency, rate, isToday, onAddExpense, onAddIncome, onOpenList }) {
   const latestExpenses = expenses ? expenses.slice(0, 3) : [];
 
   return (
@@ -94,7 +95,7 @@ function DayExpenses({ expenses, symbol, isToday, onAddExpense, onAddIncome, onO
             <span>{expense.name.length > 50 ? expense.name.slice(0, 50) + '...' : expense.name}</span>
             <span className="day-expense-tag">{expense.category_name}</span>
           </span>
-          <span className="day-expense-amount">{formatMoney(-Number(expense.amount_myr), symbol)}</span>
+          <span className="day-expense-amount">{formatMoney(-expenseAmount(expense, currency, rate), symbol)}</span>
         </div>
       ))}
 
@@ -107,7 +108,8 @@ function DayExpenses({ expenses, symbol, isToday, onAddExpense, onAddIncome, onO
   );
 }
 
-export default function DayScroller({ token, currency }) {
+// currency is the user's currency, and rate is how much of it 1 MYR buys
+export default function DayScroller({ token, currency, rate }) {
   const [days, setDays] = useState([]);
   // The oldest month loaded so far, e.g. "2026-10-01"
   const [oldestMonth, setOldestMonth] = useState('');
@@ -252,6 +254,8 @@ export default function DayScroller({ token, currency }) {
     <DayExpenses
       expenses={expensesByDay[selectedDay.id]}
       symbol={symbol}
+      currency={currency}
+      rate={rate}
       isToday={selectedDay.date === today}
       onAddExpense={openAddForm}
       onAddIncome={() => setShowIncomeForm(true)}
@@ -299,11 +303,11 @@ export default function DayScroller({ token, currency }) {
               {/* Draw out each day in a list, and for the selected day, show a differently styled card */}
               {/* If selected, show some extra layouts, like a remaining amount for the day */}
               <div className="day-top d-none d-md-flex">
-                {isSelected && <BigRemaining day={day} symbol={symbol} />}
+                {isSelected && <BigRemaining day={day} symbol={symbol} rate={rate} />}
               </div>
               {/* Colour code the remaining amount, red for negative */}
               <div className={'day-amount ' + budgetLevel(day)}>
-                {formatMoney(day.remaining, symbol)}
+                {formatMoney(fromMyr(day.remaining, rate), symbol)}
               </div>
 
               <button type="button" className="day-box" onClick={() => selectDay(day.date)}>
@@ -332,12 +336,12 @@ export default function DayScroller({ token, currency }) {
 
       {selectedDay && (
         <div className="day-details-mobile d-md-none">
-          <BigRemaining day={selectedDay} symbol={symbol} />
+          <BigRemaining day={selectedDay} symbol={symbol} rate={rate} />
           {selectedExpenses}
         </div>
       )}
 
-      <ForecastBox days={days} today={today} symbol={symbol} />
+      <ForecastBox days={days} today={today} symbol={symbol} rate={rate} />
 
       {showForm && (
         <ExpenseFormModal
@@ -345,6 +349,7 @@ export default function DayScroller({ token, currency }) {
           day={todayRow}
           expense={editingExpense}
           displayCurrency={currency}
+          rate={rate}
           symbol={symbol}
           onClose={closeForm}
           onSaved={handleFormSaved}
@@ -356,6 +361,7 @@ export default function DayScroller({ token, currency }) {
           token={token}
           day={todayRow}
           displayCurrency={currency}
+          rate={rate}
           symbol={symbol}
           onClose={() => setShowIncomeForm(false)}
           onSaved={handleIncomeSaved}
@@ -367,6 +373,8 @@ export default function DayScroller({ token, currency }) {
           token={token}
           day={listDay}
           isToday={listDay.date === today}
+          currency={currency}
+          rate={rate}
           symbol={symbol}
           onClose={() => setListDate(null)}
           onEdit={openEditForm}

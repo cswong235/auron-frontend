@@ -19,7 +19,7 @@ beforeEach(() => {
 })
 
 function renderForm(day, onSaved) {
-  render(<IncomeFormModal token="fake-token" day={day} displayCurrency="MYR" symbol="RM" onClose={vi.fn()} onSaved={onSaved} />)
+  render(<IncomeFormModal token="fake-token" day={day} displayCurrency="MYR" rate={1} symbol="RM" onClose={vi.fn()} onSaved={onSaved} />)
 }
 
 // Fill in the form once the categories and settings have loaded

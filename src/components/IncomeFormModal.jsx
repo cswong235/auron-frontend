@@ -3,12 +3,13 @@ import { Alert, Button, Col, Form, InputGroup, Modal, Row } from 'react-bootstra
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CalendarCheckIn01Icon, DistributeHorizontalCenterIcon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { apiFetch } from '../services/helpers';
-import { CURRENCIES, formatMoney } from '../services/currencies';
+import { CURRENCIES, formatMoney, fromMyr } from '../services/currencies';
 import './Expenses.css';
 
 // Adds an income to today's budget
 // day is today's row, since income can only be added on today
-export default function IncomeFormModal({ token, day, displayCurrency, symbol, onClose, onSaved }) {
+// rate is how much of the user's currency (displayCurrency) 1 MYR buys
+export default function IncomeFormModal({ token, day, displayCurrency, rate, symbol, onClose, onSaved }) {
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -160,7 +161,7 @@ export default function IncomeFormModal({ token, day, displayCurrency, symbol, o
                 <strong>Add to today</strong>
                 <span>
                   {canPreview
-                    ? `You'll have ${formatMoney(Number(day.remaining) + Number(amount), symbol)} in total`
+                    ? `You'll have ${formatMoney(fromMyr(day.remaining, rate) + Number(amount), symbol)} in total`
                     : "Added to today's budget"}
                 </span>
               </button>

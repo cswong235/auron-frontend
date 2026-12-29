@@ -7,6 +7,7 @@ import {
   ArrowRightDoubleIcon,
   DashboardSquare01Icon,
   MoneyExchange01Icon,
+  Settings01Icon,
 } from '@hugeicons/core-free-icons';
 import LogoutModal from './LogoutModal';
 import './Sidebar.css';
@@ -14,6 +15,7 @@ import './Sidebar.css';
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: DashboardSquare01Icon },
   { to: '/currency-rates', label: 'Currency rates', icon: MoneyExchange01Icon },
+  { to: '/settings', label: 'Settings', icon: Settings01Icon },
 ];
 
 function SidebarLinks({ onPick }) {

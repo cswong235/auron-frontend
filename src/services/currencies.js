@@ -26,6 +26,23 @@ export function convertCurrency(amount, fromRate, toRate) {
   return amountInMyr * toRate;
 }
 
+// Converts an amount stored in MYR into the user's currency
+// rate is how much of the user's currency 1 MYR buys, e.g. 0.24606 for USD
+export function fromMyr(amountMyr, rate) {
+  return Number(amountMyr) * Number(rate);
+}
+
+// The amount of an expense in the user's currency
+export function expenseAmount(expense, currency, rate) {
+  // If it was typed in the user's currency, show exactly what was typed,
+  // so $10 doesn't come back as $9.99 after going through MYR
+  if (expense.input_currency === currency) {
+    return Number(expense.input_amount);
+  }
+  // Otherwise convert the stored MYR amount
+  return fromMyr(expense.amount_myr, rate);
+}
+
 // Formats an amount with its symbol, e.g. formatMoney("-5", "RM") gives "-RM5.00"
 export function formatMoney(amount, symbol) {
   // Ensure the amount is actually a number

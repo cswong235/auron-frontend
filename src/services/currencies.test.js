@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { convertCurrency, currencySymbol, formatMoney } from './currencies'
+import { convertCurrency, currencySymbol, formatMoney, fromMyr, expenseAmount } from './currencies'
 
 // How much of each currency 1 MYR buys
 const USD = 0.24606
@@ -21,6 +21,22 @@ test('converts between two other currencies by going through ringgit', () => {
 test('formats money with its symbol, two decimal places and a minus sign when negative', () => {
   expect(formatMoney(-5, 'RM')).toBe('-RM5.00')
   expect(formatMoney('24.606', '$')).toBe('$24.61')
+})
+
+test("converts a stored MYR amount into the user's currency", () => {
+  expect(fromMyr('100.00', USD)).toBeCloseTo(24.606)
+  expect(fromMyr('30.00', 1)).toBe(30)
+})
+
+test("shows an expense typed in the user's currency exactly as it was typed", () => {
+  const expense = { input_amount: '10.00', input_currency: 'USD', amount_myr: '40.64' }
+  // Converting back gives 40.64 x 0.24606 = 9.9998..., so the typed $10 is used instead
+  expect(expenseAmount(expense, 'USD', USD)).toBe(10)
+})
+
+test("converts an expense typed in another currency into the user's currency", () => {
+  const expense = { input_amount: '100.00', input_currency: 'MYR', amount_myr: '100.00' }
+  expect(expenseAmount(expense, 'USD', USD)).toBeCloseTo(24.606)
 })
 
 test('finds the symbol for a currency code', () => {

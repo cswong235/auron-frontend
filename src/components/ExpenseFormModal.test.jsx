@@ -20,7 +20,7 @@ beforeEach(() => {
 
 function renderForm(day, onSaved) {
   render(
-    <ExpenseFormModal token="fake-token" day={day} displayCurrency="MYR" symbol="RM" onClose={vi.fn()} onSaved={onSaved} />
+    <ExpenseFormModal token="fake-token" day={day} displayCurrency="MYR" rate={1} symbol="RM" onClose={vi.fn()} onSaved={onSaved} />
   )
 }
 
